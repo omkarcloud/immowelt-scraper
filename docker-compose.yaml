@@ -1,0 +1,12 @@
+services:
+  immowelt-scraper:
+    build: .
+    restart: unless-stopped
+    shm_size: "1gb"
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      # Optional on a home connection: leave it unset. On a server, set a sticky
+      # residential proxy in Germany: immowelt's DataDome refuses datacenter addresses.
+      # - IMMOWELT_PROXY=http://user:pass@host:port

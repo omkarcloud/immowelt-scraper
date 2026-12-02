@@ -1,0 +1,144 @@
+{
+ "base": {
+  "distributionTypes": [
+   "Rent"
+  ],
+  "estateTypes": [
+   "Apartment"
+  ],
+  "location": {
+   "placeIds": [
+    "AD08DE8634"
+   ]
+  }
+ },
+ "properties": {
+  "availableFromIsLooseMode": {
+   "count_says": null,
+   "effect_expects_item": "(boolean | undefined)"
+  },
+  "availableFromMax": {
+   "count_says": null,
+   "effect_expects_item": "(null | string | undefined)"
+  },
+  "buildState": {
+   "count_says": [
+    "criteria.buildState must be an array"
+   ],
+   "effect_expects_item": "(\"First_Time_Use\" | \"First_Time_Use_After_Refurbishment\" | \"Fully_Renovated\" | \"Mint_Condition\" | \"Modernised\" | \"Need_Of_Renovation\" | \"Negotiable\" | \"No_Information\" | \"Partly_Renovated\" | \"Projected\" | \"Refurbished\" | \"Restructured\" | \"Ripe_For_Demolition\" | \"Well_Kept\")"
+  },
+  "classifiedBusiness": {
+   "count_says": null,
+   "effect_expects_item": "(\"Private\" | \"Professional\" | undefined)"
+  },
+  "energyCertificateClass": {
+   "count_says": [
+    "criteria.energyCertificateClass must be an array"
+   ],
+   "effect_expects_item": "accepted a list of strings"
+  },
+  "energyTypes": {
+   "count_says": [
+    "criteria.energyTypes must be an array"
+   ],
+   "effect_expects_item": "(\"CENTRAL\" | \"HEAT_PUMP\" | \"PHOTOVOLTAIC_PANELS\" | \"SOLAR_HEAT\" | \"SOLAR_POWER\" | \"STOREY\" | \"THERMIC_PANELS\" | \"UNDERFLOOR\")"
+  },
+  "estateSubTypes": {
+   "count_says": [
+    "criteria.estateSubTypes must be an array"
+   ],
+   "effect_expects_item": "(\"Agriculture_Company\" | \"Agriculture_Forestry\" | \"Apart_Hotel\" | \"Apartment_House\" | \"Assisted_Living\" | \"Atelier\" | \"Barge\" | \"Bed_N_Breakfast\" | \"Boat_Dock\" | \"Boutique\" | \"Bungalow\" | \"Cafe_Bar_Pub\" | \"Campsite\" | \"Car_Park\" | \"Carport\" | \"Castle\" | \"Chalet\" | \"Club_Discotheque\" | \"Commercial\" | \"Commercial_Parc\" | \"Commercial_Villa\" | \"Corner_Terrace_House\" | \"Country_Cottage\" | \"Coworking\" | \"Double_Garage\" | \"Duplex\" | \"End_Terrace_House\" | \"Farm_Ranch\" | \"Farmhouse\" | \"Fields\" | \"Finca\" | \"Fishing\" | \"Flatsharing_Room\" | \"Forestry\" | \"Garage\" | \"Garage_Area\" | \"Garage_Repair\" | \"Garden_House\" | \"Gardening\" | \"Gite\" | \"Holiday_Park\" | \"Hotel\" | \"House_Park\" | \"House_To_Build\" | \"House_To_Build_With_Plot\" | \"Hunting\" | \"Industry\" | \"Kiosk\" | \"Kot\" | \"Lakeside_Property\" | \"Large_Town_House\" | \"Leisure\" | \"Leisure_Facility\" | \"Living\" | \"Living_And_Commercial\" | \"Living_And_Commercial_Building\" | \"Loft\" | \"Loft_Atelier\" | \"Logistics_Center\" | \"Manor_House\" | \"Mansion\" | \"Meadow\" | \"Medical\" | \"Medical_Building\" | \"Medical_Care\" | \"Medical_Floor\" | \"Mid_Terrace_House\" | \"Mill\" | \"Misc_Agriculture\" | \"Misc_Storage\" | \"Miscellaneous\" | \"Mixed\" | \"Mixed_Use_Building_Commercial\" | \"Mobile_Home\" | \"Mountain_Hut\" | \"Multi_Family_House\" | \"Multi_Storey\" | \"Office_Building\" | \"Office_Centre\" | \"Office_Space\" | \"Office_Storage_Building\" | \"Open_Space\" | \"Orchard\" | \"Outdoor_Space\" | \"Outside\" | \"Parking_Area\" | \"Pavilion\" | \"Penthouse\" | \"Production_Hall\" | \"Residential_Complex\" | \"Restaurant\" | \"Riding\" | \"Rustico\" | \"Sales_Area\" | \"Semidetached_House\" | \"Shared_Office\" | \"Shopping_Centre\" | \"Showroom_Space\" | \"Single_Family_House\" | \"Single_Office\" | \"Special_Real_Estate\" | \"Special_Use\" | \"Static_Caravan\" | \"Store\" | \"Street_Parking\" | \"Structure\" | \"Studio\" | \"Terrace\" | \"Terrace_House\" | \"Town_House\" | \"Underground_Garage\" | \"Underground_Parking_Space\" | \"Unfinished_Attic_Space\" | \"Villa\" | \"Warehouse_Hall\" | \"Winery\")"
+  },
+  "featuresIncluded": {
+   "count_says": [
+    "criteria.featuresIncluded must be an array"
+   ],
+   "effect_expects_item": "(\"Air_Condition\" | \"Assisted_Living\" | \"Balcony_Terrace\" | \"Bathroom_Window\" | \"Bathtub\" | \"Cellar\" | \"Commission_Free\" | \"Elevator\" | \"Exclusive\" | \"Garden\" | \"Kitchen_Fully_Equipped\" | \"No_Media\" | \"Parking_Garage\" | \"Pets_Allowed\" | \"Reduce_Mobility_Access\" | \"Swimming_Pool\" | \"Vacant\")"
+  },
+  "furnished": {
+   "count_says": [
+    "criteria.furnished must be an array"
+   ],
+   "effect_expects_item": "(\"Full\" | \"No\" | \"Not_Applicable\" | \"Part\")"
+  },
+  "isSaleGoodwill": {
+   "count_says": null,
+   "effect_expects_item": "(boolean | null | undefined)"
+  },
+  "locationsInBuildingExcluded": {
+   "count_says": [
+    "criteria.locationsInBuildingExcluded must be an array"
+   ],
+   "effect_expects_item": "(\"Groundfloor\" | \"Half_Basement\" | \"Roof_Storey\")"
+  },
+  "locationsInBuildingIncluded": {
+   "count_says": [
+    "criteria.locationsInBuildingIncluded must be an array"
+   ],
+   "effect_expects_item": "(\"Groundfloor\" | \"Half_Basement\" | \"Roof_Storey\")"
+  },
+  "numberOfBedroomsMax": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "numberOfBedroomsMin": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "numberOfRoomsMax": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "numberOfRoomsMin": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "plotSpaceMax": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "plotSpaceMin": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "priceMax": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "priceMin": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "priceType": {
+   "count_says": null,
+   "effect_expects_item": "(string | undefined)"
+  },
+  "projectTypes": {
+   "count_says": [
+    "criteria.projectTypes must be an array"
+   ],
+   "effect_expects_item": "(\"Flatsharing\" | \"Investment\" | \"Life_Annuity\" | \"New_Build\" | \"Projected\" | \"Resale\" | \"Short_Time_Rental\" | \"Stock\" | \"Swap_Apartment\")"
+  },
+  "spaceMax": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "spaceMin": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "yearOfConstructionMax": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  },
+  "yearOfConstructionMin": {
+   "count_says": null,
+   "effect_expects_item": "(null | number | undefined)"
+  }
+ },
+ "effect_only_properties": {
+  "availableFromMin": "(null | string | undefined)",
+  "featuresExcluded": "(Array<Components.Schemas.AvivSeekerClassifiedSearchDomainEnumsFeature> | null | undefined)",
+  "useFor": "(Array<Components.Schemas.AvivSeekerClassifiedSearchDomainEnumsUseFor> | null | undefined)"
+ }
+}
