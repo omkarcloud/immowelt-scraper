@@ -186,6 +186,29 @@ def test_a_website_that_is_the_portal_itself_is_no_website():
     assert parsers.parse_card(card)["seller_website"] == "https://www.strategis.eu/"
 
 
+def test_an_address_with_no_real_host_is_no_website():
+    # agencies' websites as the site gave them (2026-12-02): 3fach Immobilien OG, EV Salzburg GmbH
+    for junk in ("http://www./", "http://x/", "https://localhost/", "http://192.168.0.1/"):
+        assert parsers._website(junk) is None, junk
+    assert parsers._website("www.makler-mueller.de") == "www.makler-mueller.de"
+    assert parsers._website("https://www.engelvoelkers.com/de-de/berlin/projekte/") == \
+        "https://www.engelvoelkers.com/de-de/berlin/projekte/"
+
+
+def test_escaped_names_dash_names_and_unrated_agencies():
+    # agency b1dc98e53ed249f48cfe79d4a7293f09: its legal name arrives HTML-escaped (2026-12-02)
+    assert parsers._text("&quot;meine-Stadt-Immobilien.de&quot; aavy Asset Managment GmbH") == \
+        '"meine-Stadt-Immobilien.de" aavy Asset Managment GmbH'
+    assert parsers._text("Engel & Völkers") == "Engel & Völkers"
+    assert parsers._text("Haus&paradies Immobilien") == "Haus&paradies Immobilien"
+    # agency f45ec35d43dc4548b17512a363ce9c43 is named "-" on its profile
+    assert parsers._name("-") is None and parsers._name(" – ") is None
+    assert parsers._name("A-Z Immobilien") == "A-Z Immobilien"
+    # 0 stars with 0 reviews: nobody has rated the agency yet
+    assert parsers._rating(0) is None and parsers._rating(None) is None
+    assert parsers._rating(4.4) == 4.4
+
+
 def test_description_with_markup_becomes_plain_text():
     # listing 24PXKH7LC2IZ (2026-12-02): the seller's text arrives with <br> tags; its headline has an arrow
     assert parsers._long_text("Was unsere Wohnung bietet:<br>- 2 Zimmer<br>- Wohnküche<br><br>Was wir suchen") == \

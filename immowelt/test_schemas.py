@@ -133,6 +133,9 @@ def test_agencies():
     assert ok(schemas.AgenciesSearchSchema, {"location": "Berlin"})["page"] == 1
     assert ok(schemas.AgenciesSearchSchema, {"lat": "48.137", "lng": "11.575", "radius_km": "5"})["radius_km"] == 5
     assert "Give a location" in bad(schemas.AgenciesSearchSchema, {}, "location")
+    # the directory serves 10,000 agencies: page 334 answered HTTP 500 for all of Germany (2026-12-02)
+    assert ok(schemas.AgenciesSearchSchema, {"location": "AD02DE1", "page": "333"})["page"] == 333
+    bad(schemas.AgenciesSearchSchema, {"location": "AD02DE1", "page": "334"}, "page")
     agency = "9e54973f13ffde498cb2190efc8b9890"
     assert ok(schemas.AgencySchema, {"agency": agency.upper()}) == {"agency": agency}
     assert ok(schemas.AgencySchema, {"agency": f"https://www.immowelt.de/profil/{agency}"}) == {"agency": agency}

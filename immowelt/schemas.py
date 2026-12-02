@@ -168,7 +168,8 @@ class AgenciesSearchSchema(_Place):
                        "or give lat / lng / radius_km"})
     country = ChoiceField(["de", "at"], load_default="de", metadata={
         "description": "de (default) or at: the country a place name is looked up in"})
-    page = PageField(max_page=1000, metadata={"description": "page of 30 agencies, from 1"})
+    page = PageField(max_page=refs.AGENCIES_MAX_PAGE, metadata={
+        "description": "page of 30 agencies, 1 to 333 (immowelt serves the first 10,000 agencies of a place)"})
 
     @validates_schema
     def _somewhere(self, data, **kwargs):

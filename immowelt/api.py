@@ -35,6 +35,9 @@ def _place(location, country):
     """A place id or a place name -> {"id", "name", "type"} (the first match of the site's lookup)."""
     if refs.is_place_id(location):
         return {"id": refs.place_id(location), "name": None, "type": None}
+    whole = refs.COUNTRY_PLACES.get(location.strip().lower())
+    if whole:
+        return {"id": whole[0], "name": whole[1], "type": "country"}
     matches = _places(location, country)
     if not matches:
         raise NotFound(f"No place on immowelt matches {location!r}. Find its id with /locations/search.")

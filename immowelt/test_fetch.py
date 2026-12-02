@@ -252,3 +252,26 @@ def test_a_mint_the_box_refuses_tries_the_next_exit(world, monkeypatch):
     assert fetch.fetch_search_ids({}, 1, 30, "Default") == ["A"]
     assert calls == ["http://exit-1", "http://exit-2", "http://exit-3"]
     assert isinstance(fetch._identities.peek(), identity_pool.Identity)
+
+
+def _sent_ids(world):
+    return [url.rsplit("/", 1)[-1] for s in world["sessions"].values() for _, url, _ in s.sent]
+
+
+def test_cards_ask_for_each_kind_of_id_in_its_own_call(world):
+    # asked together, the site leaves the uuid out (2026-12-02: 25QFPXFTKPKW + cb920bd8-… -> one card)
+    uuid = "cb920bd8-3f6c-4bf9-b8f5-3cfb3bd7b89f"
+    world["answers"] += [Resp(200, [{"id": "25QFPXFTKPKW"}, {"id": "23R2Y9TMSU8X"}]), Resp(200, [{"id": "25HX6GGGWV75"}])]
+    cards = fetch.fetch_cards(["25QFPXFTKPKW", uuid, "23R2Y9TMSU8X"])
+    assert _sent_ids(world) == ["25QFPXFTKPKW,23R2Y9TMSU8X", uuid]
+    assert [c["id"] for c in cards] == ["25QFPXFTKPKW", "23R2Y9TMSU8X", "25HX6GGGWV75"]
+
+
+def test_an_id_the_site_cannot_read_is_left_out_not_the_whole_call(world):
+    # 2026-12-02: 25HX6GGGWV75,2ZZZZZZZZZZZ -> HTTP 400 "An error occurred: Invalid …" for the whole call
+    invalid = Resp(400, {"message": "An error occurred: Invalid id"})
+    world["answers"] += [invalid, Resp(200, [{"id": "25HX6GGGWV75"}]), invalid]
+    assert [c["id"] for c in fetch.fetch_cards(["25HX6GGGWV75", "2ZZZZZZZZZZZ"])] == ["25HX6GGGWV75"]
+    assert _sent_ids(world) == ["25HX6GGGWV75,2ZZZZZZZZZZZ", "25HX6GGGWV75", "2ZZZZZZZZZZZ"]
+    world["answers"] += [invalid]
+    assert fetch.fetch_cards(["2ZZZZZZZZZZZ"]) == []

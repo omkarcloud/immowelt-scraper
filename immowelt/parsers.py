@@ -24,6 +24,7 @@ Texts are German, as the site writes them. Prices are euros; a price is a
 number plus the text the site shows ("2.290 €"), since "auf Anfrage" (on
 request) has no number. Dates are ISO, UTC.
 """
+import html
 import json
 import re
 from urllib.parse import urlsplit
@@ -65,8 +66,29 @@ def page_state(html, name="LIFECYCLE_SERVERREQUEST"):
 
 # ---- small readers -------------------------------------------------------------------------
 
+_ENTITY = re.compile(r"&(?:#\d+|#[xX][0-9a-fA-F]+|[A-Za-z]+\d*);")
+
+
 def _text(value):
+    """A one-line text. Some agencies' legal names arrive HTML-escaped
+    ('&quot;meine-Stadt-Immobilien.de&quot; aavy …', 2026-12-02): plain here.
+    Only a whole entity (with its ';') is read, so 'Haus&paradies' stays."""
+    if isinstance(value, str) and "&" in value:
+        value = _ENTITY.sub(lambda m: html.unescape(m.group(0)), value)
     return squashed(value) or None
+
+
+def _name(value):
+    """A name, or None for the dash some agency profiles carry in its place."""
+    text = _text(value)
+    return None if text and not text.strip("-–— ") else text
+
+
+def _rating(value):
+    """An average of 1 to 5 stars; None where the site writes 0 for an
+    agency nobody has rated yet (review count 0)."""
+    value = number(value)
+    return value or None
 
 
 _HTML_TAG = re.compile(r"</?(?:br|p|div|ul|ol|li|b|strong|i|em|span|h[1-6])\b[^>]*>", re.I)
@@ -102,9 +124,16 @@ _PORTAL_HOSTS = ("immowelt.de", "immowelt.at", "immonet.de")
 def _website(value):
     """A seller's own website; None where the seller gave the portal's own
     address (a developer's project row carried https://www.immowelt.de/,
-    2026-12-02): it is not the seller's site, and nothing to crawl."""
+    2026-12-02): it is not the seller's site, and nothing to crawl. None too
+    for an address with no real host name (http://www./ and http://x/ came
+    as agencies' websites, 2026-12-02)."""
     link = _link(value)
-    host = (urlsplit(link).hostname or "").lower() if link else ""
+    if not link:
+        return None
+    host = (urlsplit(link if "//" in link else "http://" + link).hostname or "").lower()
+    labels = host.split(".")
+    if len(labels) < 2 or not all(labels) or len(labels[-1]) < 2 or not labels[-1].isalpha():
+        return None
     if any(host == h or host.endswith("." + h) for h in _PORTAL_HOSTS):
         return None
     return link
@@ -229,7 +258,7 @@ def _seller(provider, full=True):
         "logo": _link(agency.get("logoUrl")),
         "address": _text(provider.get("address")),
         "phones": [p for p in (_text(p) for p in as_list(provider.get("phoneNumbers"))) if p],
-        "rating": number(rating.get("rating")),
+        "rating": _rating(rating.get("rating")),
         "review_count": number(rating.get("reviews")),
         "badges": [{"name": _text(as_dict(b).get("title")), "duration": _text(as_dict(b).get("duration"))}
                    for b in badges if as_dict(b).get("title")],
@@ -551,8 +580,8 @@ def parse_agency(html, agency):
     record = {
         "id": agency,
         "link": refs.agency_link(agency),
-        "name": _text(info.get("companyName")),
-        "legal_name": _text(g(info, "agencyLegalInformation", "legalCompanyName") or legal.get("legalName")),
+        "name": _name(info.get("companyName")),
+        "legal_name": _name(g(info, "agencyLegalInformation", "legalCompanyName") or legal.get("legalName")),
         "type": _lower(profile.get("intermediaryType")),
         "description": _long_text(description.get("de") or next((v for v in description.values() if v), None)),
         "logo": _link(g(agency_data, "medias", "logo", "url")),
@@ -578,7 +607,7 @@ def parse_agency(html, agency):
         "services": [_lower(as_dict(x).get("name")) for x in as_list(profile.get("services")) if as_dict(x).get("name")],
         "badges": [{"name": as_dict(b).get("badge"), "level": as_dict(b).get("level")}
                    for b in as_list(page.get("badges")) if as_dict(b).get("badge")],
-        "rating": number(rating.get("ratingsAverage")),
+        "rating": _rating(rating.get("ratingsAverage")),
         "review_count": number(rating.get("ratingsCount")),
         "rating_categories": [{"name": _lower(as_dict(c).get("category")), "rating": number(as_dict(c).get("ratingAverage"))}
                               for c in as_list(rating.get("categories"))],
@@ -586,7 +615,7 @@ def parse_agency(html, agency):
                     for p in as_list(rating.get("praises"))],
         "last_review_at": iso_datetime(rating.get("mostRecentReviewDate")),
         "legal": {
-            "name": _text(legal.get("legalName")),
+            "name": _name(legal.get("legalName")),
             "representative": _text(legal.get("legalRepresentative")),
             "vat_number": _text(legal.get("vatNumber")),
             "registration_number": _text(legal.get("legalRegistrationNumber")),
@@ -626,7 +655,7 @@ def parse_agencies(data):
         rows.append({
             "id": refs.agency_id_of_link(link),
             "link": link,
-            "name": _text(item.get("companyName")) if _text(item.get("companyName")) != "-" else None,
+            "name": _name(item.get("companyName")),
             "type": _lower(item.get("intermediaryType")),
             "logo": _link(g(item, "logo", "url")),
             "address": {k: v for k, v in _postal(g(item, "location", "address")).items() if k != "region"},

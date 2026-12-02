@@ -67,7 +67,7 @@ import identity_pool
 from scraper_errors import BadRequest, Blocked, NotFound, UpstreamError
 from scraper_utils import retry, sessions
 
-from immowelt.refs import SITE
+from immowelt.refs import SITE, is_uuid
 
 BOX_SITE = "immowelt"              # recipes/immowelt.py
 IMPERSONATE = "chrome"
@@ -316,11 +316,31 @@ def fetch_search_ids(criteria, page, size, order, projects=False):
 
 
 def fetch_cards(ids):
-    """The cards of up to refs.BATCH_MAX ids, in the order asked. Unknown ids are left out by the site."""
+    """The cards of up to refs.BATCH_MAX ids. Unknown ids are left out by the site.
+
+    The site reads one kind of id a call: asked for Online-IDs and uuids
+    together, it leaves the uuids out (2026-12-02: 25QFPXFTKPKW with
+    cb920bd8-3f6c-4bf9-b8f5-3cfb3bd7b89f -> one card), so each kind goes in
+    its own call. The caller puts the cards back in the order asked."""
     if not ids:
         return []
+    short = [i for i in ids if not is_uuid(i)]
+    uuids = [i for i in ids if is_uuid(i)]
+    return [card for group in (short, uuids) if group for card in _cards(group)]
+
+
+def _cards(ids):
+    """One card call. An Online-ID the site cannot read makes it refuse the
+    whole call (HTTP 400 "Invalid …", 2026-12-02: 2ZZZZZZZZZZZ beside a
+    real id): the call is split in halves until the bad ids stand alone,
+    and those are left out like any unknown id."""
     resp = _send("GET", f"{SITE}/classifiedList/{','.join(ids)}", CARDS_HEADERS, "the listing cards",
                  timeout=PAGE_TIMEOUT)
+    if resp.status_code == 400:
+        if len(ids) == 1:
+            return []
+        half = len(ids) // 2
+        return _cards(ids[:half]) + _cards(ids[half:])
     return _json(resp, "the listing cards", empty=[]) or []
 
 

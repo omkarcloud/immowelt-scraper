@@ -23,6 +23,11 @@ from urllib.parse import parse_qs, urlsplit
 SITE = "https://www.immowelt.de"
 GERMANY = "AD02DE1"
 AUSTRIA = "AD02AT1"
+# A country typed as a place: the site's lookup knows no place called "Austria" or "Deutschland"
+# (2026-12-02: 404 for location=Austria, with country de and at); its id stands for the whole country.
+COUNTRY_PLACES = {"germany": (GERMANY, "Deutschland"), "deutschland": (GERMANY, "Deutschland"),
+                  "austria": (AUSTRIA, "Österreich"), "österreich": (AUSTRIA, "Österreich"),
+                  "oesterreich": (AUSTRIA, "Österreich")}
 
 _HOSTS = ("immowelt.de", "immowelt.at")
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
@@ -41,6 +46,11 @@ def _site_path(value):
     if not any(host == h or host.endswith("." + h) for h in _HOSTS):
         raise ValueError("Not an immowelt link.")
     return parts.path.rstrip("/")
+
+
+def is_uuid(value):
+    """A listing's older uuid id (f1dbae65-5231-49b9-a99b-8f33323e6a3c), not its Online-ID."""
+    return bool(_UUID.match(value or ""))
 
 
 def _listing_id(value):
@@ -216,6 +226,9 @@ PAGE_SIZE = 30
 MAX_PAGE = 333
 BATCH_MAX = 60          # 60 ids in one card call passed, 100 were refused at the edge
 AGENCIES_PAGE_SIZE = 30
+# The agency directory serves its first 10,000 agencies too: page 333 is its last, and past it the
+# service answers HTTP 500, which read as an unknown place (2026-12-02, AD02DE1: 334 -> 500).
+AGENCIES_MAX_PAGE = 333
 
 # What a search link (/classified-search?…) may carry, and the criteria key of each.
 _LINK_NUMBERS = ("priceMin", "priceMax", "numberOfRoomsMin", "numberOfRoomsMax", "numberOfBedroomsMin",
